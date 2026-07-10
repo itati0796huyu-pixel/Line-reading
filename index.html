@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>たすいちツール</title>
+  <style>
+    :root {
+      --bg: #f5f4ef;
+      --surface: #ffffff;
+      --surface-2: #f0efe9;
+      --ink: #232421;
+      --muted: #6f726b;
+      --line: #dcded7;
+      --accent: #226f65;
+      --accent-2: #174e47;
+      --accent-soft: #dff0ec;
+      --danger: #a54141;
+      --danger-soft: #f9e8e8;
+      --warning: #9b641b;
+      --warning-soft: #fff1d8;
+      --success: #27734e;
+      --success-soft: #e4f3e9;
+      --shadow: 0 14px 35px rgba(35, 36, 33, 0.08);
+      --radius: 18px;
+      --radius-sm: 11px;
+      --font: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 111, 101, .10), transparent 28rem),
+        linear-gradient(180deg, #faf9f5 0%, var(--bg) 100%);
+      font-family: var(--font);
+      line-height: 1.65;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      padding: 16px;
+      border: 1px solid rgba(220, 222, 215, .9);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .90);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 230px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      color: white;
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 14px 14px 14px 5px;
+      background: var(--accent);
+      box-shadow: 0 8px 20px rgba(34, 111, 101, .24);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      line-height: 1.1;
+      letter-spacing: .03em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .data-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 14px;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: var(--surface);
+      font-weight: 700;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #bdc2b8;
+      box-shadow: 0 7px 18px rgba(35, 36, 33, .08);
+    }
+
+    .btn.primary {
+      color: white;
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .btn.primary:hover:not(:disabled) { background: var(--accent-2); }
+    .btn.danger {
+      color: var(--danger);
+      border-color: #ebcaca;
+      background: #fff;
+    }
+    .btn.ghost { background: transparent; box-shadow: none; }
+    .btn.small { min-height: 36px; padding: 7px 11px; font-size: .86rem; }
+
+    .audio-panel {
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) auto minmax(130px, 210px);
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .audio-file {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 7px 11px;
+      border: 1px dashed #aeb5aa;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .audio-name {
+      min-width: 0;
+      color: var(--muted);
+      font-size: .86rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface);
+      font-weight: 900;
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .72);
+    }
+
+    .tab-button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 11px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .tab-button[aria-selected="true"] {
+      color: white;
+      background: var(--accent);
+      box-shadow: 0 7px 18px rgba(34, 111, 101, .22);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: reveal .22s ease-out; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .82fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .wide-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack { display: grid; gap: 18px; }
+
+    .card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 10px 28px rgba(35, 36, 33, .055);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2, .card h3 { margin: 0; line-height: 1.3; }
+    .card h2 { font-size: 1.08rem; }
+    .card h3 { font-size: .98rem; }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 5px;
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .help {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .field { display: grid; gap: 7px; }
+    .field + .field { margin-top: 14px; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: .9rem;
+    }
+
+    textarea, select, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    textarea {
+      min-height: 250px;
+      padding: 13px 14px;
+      resize: vertical;
+    }
+
+    input[type="text"], select {
+      min-height: 43px;
+      padding: 9px 11px;
+    }
+
+    textarea:focus, select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34, 111, 101, .12);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 13px;
+      color: var(--ink);
+      font-size: .9rem;
+    }
+
+    .check-row input { margin-top: .31em; }
+
+    .result-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background:
+        linear-gradient(145deg, rgba(34, 111, 101, .08), transparent 55%),
+        var(--surface-2);
+    }
+
+    .result-stage::before,
+    .result-stage::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border: 1px solid rgba(34, 111, 101, .12);
+      border-radius: 50%;
+    }
+
+    .result-stage::before { top: -70px; right: -50px; }
+    .result-stage::after { bottom: -85px; left: -55px; }
+
+    .draw-card {
+      position: relative;
+      z-index: 1;
+      width: min(86%, 390px);
+      padding: 28px 22px;
+      border: 1px solid rgba(34, 111, 101, .18);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 18px 35px rgba(35, 36, 33, .10);
+      text-align: center;
+    }
+
+    .draw-card.spinning { animation: pulse-card .14s linear infinite alternate; }
+    @keyframes pulse-card {
+      from { transform: translateY(-2px) scale(.99); }
+      to { transform: translateY(2px) scale(1.01); }
+    }
+
+    .result-kicker {
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 900;
+      letter-spacing: .14em;
+    }
+
+    .result-text {
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+      font-size: clamp(1.35rem, 4vw, 2.2rem);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 13px;
+    }
+
+    .stat {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      text-align: center;
+    }
+
+    .stat strong { display: block; font-size: 1.12rem; }
+    .stat span { color: var(--muted); font-size: .72rem; }
+
+    .history-list, .shuffle-result, .participant-list, .breakdown-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 8px;
+      max-height: 310px;
+      overflow: auto;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    .history-index {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 900;
+      font-size: .78rem;
+    }
+
+    .empty {
+      padding: 22px 12px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed #c7cbc2;
+      border-radius: 12px;
+      background: #fafaf7;
+      font-size: .9rem;
+    }
+
+    .status-note {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--warning);
+      background: var(--warning-soft);
+      font-size: .84rem;
+      font-weight: 700;
+    }
+
+    .status-note.show { display: block; }
+
+    .shuffle-result {
+      counter-reset: order;
+      display: grid;
+      gap: 9px;
+    }
+
+    .shuffle-result li {
+      counter-increment: order;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .shuffle-result li::before {
+      content: counter(order);
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      color: white;
+      background: var(--accent);
+      font-weight: 900;
+      font-size: .84rem;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .segment {
+      position: relative;
+    }
+
+    .segment input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segment label {
+      display: grid;
+      place-items: center;
+      min-height: 42px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      background: white;
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .segment input:checked + label {
+      color: var(--accent-2);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .keyword-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .keyword-grid textarea { min-height: 175px; }
+
+    .summary-band {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+      text-align: center;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .summary-box span {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .summary-box.join strong { color: var(--success); }
+    .summary-box.exclude strong { color: var(--danger); }
+    .summary-box.unknown strong { color: var(--warning); }
+
+    .participant-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .participant-chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: var(--accent-2);
+      background: var(--accent-soft);
+      font-size: .84rem;
+      font-weight: 800;
+    }
+
+    .breakdown-list {
+      display: grid;
+      gap: 10px;
+      max-height: 560px;
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .breakdown-item {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-left: 4px solid #aeb3aa;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .breakdown-item.join { border-left-color: var(--success); }
+    .breakdown-item.exclude { border-left-color: var(--danger); }
+    .breakdown-item.unknown { border-left-color: var(--warning); }
+
+    .breakdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .breakdown-name { font-weight: 900; }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 900;
+    }
+
+    .badge.join { color: var(--success); background: var(--success-soft); }
+    .badge.exclude { color: var(--danger); background: var(--danger-soft); }
+    .badge.unknown { color: var(--warning); background: var(--warning-soft); }
+
+    .breakdown-body {
+      margin: 0;
+      color: var(--muted);
+      font-size: .82rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    details.settings {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fafaf7;
+    }
+
+    details.settings summary {
+      padding: 12px 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    details.settings > div { padding: 0 14px 14px; }
+
+    .footer {
+      margin-top: 22px;
+      padding: 16px 4px;
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 100;
+      max-width: min(370px, calc(100% - 44px));
+      padding: 12px 15px;
+      border: 1px solid rgba(34, 111, 101, .18);
+      border-radius: 12px;
+      color: white;
+      background: #263d39;
+      box-shadow: 0 15px 35px rgba(0,0,0,.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+      font-size: .86rem;
+      font-weight: 700;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .layout, .wide-layout { grid-template-columns: 1fr; }
+      .audio-panel { grid-template-columns: 1fr; }
+      .volume-wrap { max-width: 320px; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { width: min(100% - 18px, 1180px); padding-top: 9px; }
+      .topbar { top: 5px; padding: 13px; border-radius: 17px; }
+      .brand-row { align-items: stretch; }
+      .brand { min-width: 0; }
+      .data-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .tabs { gap: 4px; margin: 12px 0; padding: 4px; }
+      .tab-button { min-height: 44px; padding: 6px; font-size: .8rem; }
+      .card { padding: 16px; border-radius: 15px; }
+      .field-row, .keyword-grid { grid-template-columns: 1fr; }
+      .summary-band { grid-template-columns: 1fr 1fr; }
+      .stat-row { grid-template-columns: 1fr; }
+      textarea { min-height: 210px; }
+      .segmented { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">＋1</div>
+          <div>
+            <h1>たすいちツール</h1>
+            <p>集める・決める・並べるを、ひとつの画面で。</p>
+          </div>
+        </div>
+        <div class="data-actions">
+          <button class="btn small" id="saveDataBtn" type="button">データ保存</button>
+          <label class="btn small" for="loadDataInput">ファイル読込</label>
+          <input class="sr-only" id="loadDataInput" type="file" accept=".json,application/json">
+        </div>
+      </div>
+
+      <div class="audio-panel" aria-label="BGMプレイヤー">
+        <div class="audio-file">
+          <label class="file-label" for="audioFileInput">BGMを選択</label>
+          <input class="sr-only" id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+          <span class="audio-name" id="audioFileName">音楽ファイルは未選択です</span>
+        </div>
+
+        <div class="audio-controls">
+          <button class="icon-btn" id="audioPlayBtn" type="button" title="再生" aria-label="再生">▶</button>
+          <button class="icon-btn" id="audioPauseBtn" type="button" title="一時停止" aria-label="一時停止">Ⅱ</button>
+          <button class="icon-btn" id="audioStopBtn" type="button" title="停止" aria-label="停止">■</button>
+          <label class="check-row" style="margin:0 0 0 4px;">
+            <input id="audioFadeMode" type="checkbox">
+            <span>1.5秒フェード</span>
+          </label>
+        </div>
+
+        <label class="volume-wrap">
+          <span>音量</span>
+          <input id="audioVolume" type="range" min="0" max="1" step="0.01" value="0.65">
+        </label>
+        <audio id="bgmAudio" loop preload="metadata"></audio>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="ツール切り替え">
+      <button class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="lotteryPanel" id="lotteryTab" data-tab="lotteryPanel">くじ引き</button>
+      <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="shufflePanel" id="shuffleTab" data-tab="shufflePanel">順番シャッフル</button>
+      <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="extractPanel" id="extractTab" data-tab="extractPanel">参加希望抽出</button>
+    </nav>
+
+    <main>
+      <section class="tab-panel active" id="lotteryPanel" role="tabpanel" aria-labelledby="lotteryTab">
+        <div class="layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">Lottery box</span>
+                <h2>くじ内容</h2>
+                <p class="help">参加者名・景品・役職などを、1行に1件ずつ入力します。</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="lotteryInput">
+                <span>抽選項目</span>
+                <span class="help" id="lotteryInputCount">0件</span>
+              </label>
+              <textarea id="lotteryInput" placeholder="例：&#10;1&#10;2&#10;3"></textarea>
+            </div>
+
+            <label class="check-row">
+              <input id="lotteryRemoveDrawn" type="checkbox" checked>
+              <span><strong>引いたくじを箱から減らす</strong><br><span class="help">有効時は重複なし、無効時は同じ項目が再び当たる可能性があります。</span></span>
+            </label>
+
+            <div class="button-row">
+              <button class="btn primary" id="lotteryDrawBtn" type="button">くじを引く</button>
+              <button class="btn" id="lotteryResetBtn" type="button">くじ箱をリセット</button>
+              <button class="btn ghost" id="lotteryClearInputBtn" type="button">入力を消去</button>
+            </div>
+            <div class="status-note" id="lotteryChangedNotice">入力内容が変更されています。新しい内容で抽選するには、くじ箱をリセットしてください。</div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Draw result</span>
+                  <h2>抽選結果</h2>
+                </div>
+                <button class="btn small" id="copyLotteryResultBtn" type="button">結果コピー</button>
+              </div>
+
+              <div class="result-stage" aria-live="polite">
+                <div class="draw-card" id="lotteryDrawCard">
+                  <div class="result-kicker">RESULT</div>
+                  <div class="result-text" id="lotteryResult">まだ抽選していません</div>
+                </div>
+              </div>
+
+              <div class="stat-row">
+                <div class="stat"><strong id="lotteryRemaining">0</strong><span>箱の残数</span></div>
+                <div class="stat"><strong id="lotteryHistoryCount">0</strong><span>抽選回数</span></div>
+                <div class="stat"><strong id="lotteryModeLabel">重複なし</strong><span>抽選モード</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">History</span>
+                  <h2>抽選履歴</h2>
+                </div>
+              </div>
+              <ol class="history-list" id="lotteryHistory">
+                <li class="empty">履歴はまだありません</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="shufflePanel" role="tabpanel" aria-labelledby="shuffleTab">
+        <div class="layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">Random order</span>
+                <h2>順番シャッフル</h2>
+                <p class="help">参加者や項目を1行に1件ずつ入力し、ランダムな順番に並べ替えます。</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="shuffleInput">
+                <span>並べ替える項目</span>
+                <span class="help" id="shuffleInputCount">0件</span>
+              </label>
+              <textarea id="shuffleInput" placeholder="例：&#10;1&#10;2&#10;3"></textarea>
+            </div>
+
+            <div class="button-row">
+              <button class="btn primary" id="shuffleRunBtn" type="button">シャッフルする</button>
+              <button class="btn ghost" id="shuffleClearBtn" type="button">入力と結果を消去</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">Order result</span>
+                <h2>並び替え結果</h2>
+              </div>
+              <button class="btn small" id="copyShuffleBtn" type="button">結果コピー</button>
+            </div>
+            <ol class="shuffle-result" id="shuffleResult">
+              <li class="empty" style="display:block;">まだシャッフルしていません</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="extractPanel" role="tabpanel" aria-labelledby="extractTab">
+        <div class="wide-layout">
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Discord parser</span>
+                  <h2>Discordコピー文</h2>
+                  <p class="help">Discordから複数メッセージをコピーし、そのまま貼り付けます。</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="discordInput">
+                  <span>コピーした文章</span>
+                  <span class="help">「名前 — 時刻」を発言開始として認識</span>
+                </label>
+                <textarea id="discordInput" placeholder="例：&#10;1 — 22:53 2026年7月9日 木曜日 22:53&#10;ノ&#10;:thumbsup:&#10;返信&#10;&#10;2 — 22:54 2026年7月9日 木曜日 22:54&#10;へ"></textarea>
+              </div>
+
+              <div class="button-row">
+                <button class="btn primary" id="extractRunBtn" type="button">参加希望者を抽出</button>
+                <button class="btn" id="transferShuffleBtn" type="button">シャッフルへ送る</button>
+                <button class="btn ghost" id="extractClearBtn" type="button">入力クリア</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Judgement settings</span>
+                  <h2>参加判定設定</h2>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">判定モード</span>
+                <div class="segmented">
+                  <div class="segment">
+                    <input type="radio" name="matchMode" id="modeRecommended" value="recommended" checked>
+                    <label for="modeRecommended">おすすめ</label>
+                  </div>
+                  <div class="segment">
+                    <input type="radio" name="matchMode" id="modeExact" value="exact">
+                    <label for="modeExact">完全一致のみ</label>
+                  </div>
+                  <div class="segment">
+                    <input type="radio" name="matchMode" id="modePartial" value="partial">
+                    <label for="modePartial">一部一致も許可</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="keyword-grid">
+                <div class="field">
+                  <label class="field-label" for="includeKeywords">参加判定語</label>
+                  <textarea id="includeKeywords">ノ
+ﾉ
+参加
+参加希望
+希望
+挙手
+行きます
+行けます
+やります
+やりたい
+入ります
+お願いします
+はい</textarea>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="excludeKeywords">除外判定語</label>
+                  <textarea id="excludeKeywords">へ
+不参加
+辞退
+見学
+観戦
+保留
+無理
+いけない
+行けない
+キャンセル</textarea>
+                </div>
+              </div>
+
+              <label class="check-row">
+                <input id="dedupeParticipants" type="checkbox" checked>
+                <span>同じ名前は1回だけ出力する</span>
+              </label>
+
+              <details class="settings">
+                <summary>コピー形式</summary>
+                <div>
+                  <div class="field">
+                    <label class="field-label" for="copyFormat">出力形式</label>
+                    <select id="copyFormat">
+                      <option value="names">名前だけ・改行区切り</option>
+                      <option value="numbered">番号付き</option>
+                      <option value="comma">読点区切り</option>
+                      <option value="discord">Discord投稿向け</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="copyHeading">見出し</label>
+                    <input id="copyHeading" type="text" value="参加希望者">
+                  </div>
+                  <label class="check-row">
+                    <input id="copyBullets" type="checkbox" checked>
+                    <span>箇条書きを付ける（Discord投稿向け）</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="copyTotal" type="checkbox" checked>
+                    <span>合計人数を付ける（Discord投稿向け）</span>
+                  </label>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Participants</span>
+                  <h2>抽出結果</h2>
+                </div>
+                <button class="btn small" id="copyParticipantsBtn" type="button">結果コピー</button>
+              </div>
+
+              <div class="summary-band">
+                <div class="summary-box join"><strong id="joinCount">0</strong><span>参加</span></div>
+                <div class="summary-box exclude"><strong id="excludeCount">0</strong><span>除外</span></div>
+                <div class="summary-box unknown"><strong id="unknownCount">0</strong><span>不明</span></div>
+                <div class="summary-box"><strong id="messageCount">0</strong><span>読取件数</span></div>
+              </div>
+
+              <div id="participantResult">
+                <div class="empty">まだ抽出していません</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Breakdown</span>
+                  <h2>判定内訳</h2>
+                </div>
+              </div>
+              <div class="breakdown-list" id="breakdownResult">
+                <div class="empty">発言ごとの判定がここに表示されます</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      データはブラウザに永続保存されません。必要な状態は「データ保存」からJSONファイルとして保管してください。BGM音源本体は保存対象外です。
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+      const state = {
+        activeTab: "lotteryPanel",
+        lottery: {
+          pool: [],
+          sourceItems: [],
+          history: [],
+          lastResult: "",
+          initialized: false,
+          drawing: false
+        },
+        shuffle: {
+          result: []
+        },
+        extract: {
+          participants: [],
+          records: [],
+          hasRun: false
+        },
+        audio: {
+          objectUrl: null,
+          fadeTimer: null,
+          targetVolume: 0.65
+        },
+        log: []
+      };
+
+      const UI_LINES = new Set([
+        "クリックしてリアクション",
+        "リアクションを付ける",
+        "返信",
+        "転送",
+        "その他",
+        "編集",
+        "スレッドを作成",
+        "メッセージリンクをコピー",
+        "未読にする",
+        "ピン留め",
+        "削除"
+      ]);
+
+      const toast = (message) => {
+        const el = $("#toast");
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
+      };
+
+      const addLog = (action, detail = "") => {
+        state.log.push({ at: new Date().toISOString(), action, detail });
+        if (state.log.length > 300) state.log.shift();
+      };
+
+      const getLines = (value) =>
+        value.split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+      const secureCopy = async (text) => {
+        if (!text) {
+          toast("コピーする内容がありません");
+          return false;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const ok = document.execCommand("copy");
+          helper.remove();
+          if (!ok) throw new Error("copy failed");
+        }
+        toast("クリップボードにコピーしました");
+        return true;
+      };
+
+      const randomIndex = (length) => Math.floor(Math.random() * length);
+
+      const fisherYates = (items) => {
+        const arr = [...items];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = randomIndex(i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      };
+
+      const formatDateFilename = () => {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}.json`;
+      };
+
+      const downloadText = (text, filename, type = "application/json") => {
+        const blob = new Blob([text], { type: `${type};charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
+      const selectTab = (panelId) => {
+        state.activeTab = panelId;
+        $$(".tab-button").forEach((button) => {
+          const selected = button.dataset.tab === panelId;
+          button.setAttribute("aria-selected", String(selected));
+        });
+        $$(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === panelId);
+        });
+      };
+
+      $$(".tab-button").forEach((button) => {
+        button.addEventListener("click", () => selectTab(button.dataset.tab));
+      });
+
+      // ---------- BGM ----------
+      const audio = $("#bgmAudio");
+      const volumeSlider = $("#audioVolume");
+      state.audio.targetVolume = Number(volumeSlider.value);
+      audio.volume = state.audio.targetVolume;
+
+      const cancelFade = () => {
+        if (state.audio.fadeTimer) {
+          clearInterval(state.audio.fadeTimer);
+          state.audio.fadeTimer = null;
+        }
+      };
+
+      const fadeAudio = (from, to, duration, onComplete) => {
+        cancelFade();
+        const start = performance.now();
+        audio.volume = Math.max(0, Math.min(1, from));
+        state.audio.fadeTimer = setInterval(() => {
+          const progress = Math.min(1, (performance.now() - start) / duration);
+          audio.volume = from + (to - from) * progress;
+          if (progress >= 1) {
+            cancelFade();
+            audio.volume = Math.max(0, Math.min(1, to));
+            onComplete?.();
+          }
+        }, 30);
+      };
+
+      $("#audioFileInput").addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        cancelFade();
+        audio.pause();
+        if (state.audio.objectUrl) URL.revokeObjectURL(state.audio.objectUrl);
+        state.audio.objectUrl = URL.createObjectURL(file);
+        audio.src = state.audio.objectUrl;
+        audio.load();
+        $("#audioFileName").textContent = file.name;
+        addLog("BGM選択", file.name);
+        toast("BGMを読み込みました");
+      });
+
+      $("#audioPlayBtn").addEventListener("click", async () => {
+        if (!audio.src) {
+          toast("先にBGMファイルを選択してください");
+          return;
+        }
+        cancelFade();
+        const target = Number(volumeSlider.value);
+        state.audio.targetVolume = target;
+        try {
+          if ($("#audioFadeMode").checked) {
+            audio.volume = 0;
+            await audio.play();
+            fadeAudio(0, target, 1500);
+          } else {
+            audio.volume = target;
+            await audio.play();
+          }
+          addLog("BGM再生");
+        } catch {
+          toast("BGMを再生できませんでした");
+        }
+      });
+
+      $("#audioPauseBtn").addEventListener("click", () => {
+        if (!audio.src || audio.paused) return;
+        if ($("#audioFadeMode").checked) {
+          fadeAudio(audio.volume, 0, 1500, () => {
+            audio.pause();
+            audio.volume = Number(volumeSlider.value);
+          });
+        } else {
+          audio.pause();
+        }
+        addLog("BGM一時停止");
+      });
+
+      $("#audioStopBtn").addEventListener("click", () => {
+        if (!audio.src) return;
+        const stop = () => {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.volume = Number(volumeSlider.value);
+        };
+        if ($("#audioFadeMode").checked && !audio.paused) {
+          fadeAudio(audio.volume, 0, 1500, stop);
+        } else {
+          cancelFade();
+          stop();
+        }
+        addLog("BGM停止");
+      });
+
+      volumeSlider.addEventListener("input", () => {
+        const value = Number(volumeSlider.value);
+        state.audio.targetVolume = value;
+        if (!state.audio.fadeTimer) audio.volume = value;
+      });
+
+      // ---------- Lottery ----------
+      const lotteryItems = () => getLines($("#lotteryInput").value);
+
+      const lotterySourceChanged = () => {
+        if (!state.lottery.initialized) return false;
+        const current = lotteryItems();
+        return JSON.stringify(current) !== JSON.stringify(state.lottery.sourceItems);
+      };
+
+      const updateLotteryMeta = () => {
+        const inputCount = lotteryItems().length;
+        $("#lotteryInputCount").textContent = `${inputCount}件`;
+        $("#lotteryHistoryCount").textContent = String(state.lottery.history.length);
+        $("#lotteryModeLabel").textContent = $("#lotteryRemoveDrawn").checked ? "重複なし" : "重複あり";
+
+        let remaining = 0;
+        if (state.lottery.initialized) {
+          remaining = $("#lotteryRemoveDrawn").checked ? state.lottery.pool.length : state.lottery.sourceItems.length;
+        } else {
+          remaining = inputCount;
+        }
+        $("#lotteryRemaining").textContent = String(remaining);
+        $("#lotteryChangedNotice").classList.toggle("show", lotterySourceChanged());
+      };
+
+      const renderLotteryHistory = () => {
+        const list = $("#lotteryHistory");
+        if (!state.lottery.history.length) {
+          list.innerHTML = '<li class="empty">履歴はまだありません</li>';
+          return;
+        }
+        list.innerHTML = "";
+        state.lottery.history.forEach((item, index) => {
+          const li = document.createElement("li");
+          li.className = "history-item";
+          const num = document.createElement("span");
+          num.className = "history-index";
+          num.textContent = String(index + 1);
+          const text = document.createElement("span");
+          text.textContent = item;
+          li.append(num, text);
+          list.appendChild(li);
+        });
+      };
+
+      const resetLotteryBox = (showMessage = true) => {
+        const items = lotteryItems();
+        state.lottery.sourceItems = [...items];
+        state.lottery.pool = [...items];
+        state.lottery.history = [];
+        state.lottery.lastResult = "";
+        state.lottery.initialized = true;
+        $("#lotteryResult").textContent = items.length ? "抽選できます" : "くじがありません";
+        renderLotteryHistory();
+        updateLotteryMeta();
+        addLog("くじ箱リセット", `${items.length}件`);
+        if (showMessage) toast(items.length ? "くじ箱と履歴をリセットしました" : "入力が空のため、くじ箱も空です");
+      };
+
+      $("#lotteryInput").addEventListener("input", updateLotteryMeta);
+      $("#lotteryRemoveDrawn").addEventListener("change", () => {
+        if ($("#lotteryRemoveDrawn").checked && state.lottery.initialized) {
+          const rebuiltPool = [...state.lottery.sourceItems];
+          state.lottery.history.forEach((drawn) => {
+            const index = rebuiltPool.indexOf(drawn);
+            if (index >= 0) rebuiltPool.splice(index, 1);
+          });
+          state.lottery.pool = rebuiltPool;
+        }
+        updateLotteryMeta();
+      });
+      $("#lotteryResetBtn").addEventListener("click", () => resetLotteryBox(true));
+
+      $("#lotteryClearInputBtn").addEventListener("click", () => {
+        $("#lotteryInput").value = "";
+        resetLotteryBox(false);
+        toast("くじ入力と履歴を消去しました");
+      });
+
+      $("#lotteryDrawBtn").addEventListener("click", () => {
+        if (state.lottery.drawing) return;
+
+        if (!state.lottery.initialized) resetLotteryBox(false);
+        if (lotterySourceChanged()) {
+          toast("入力変更を反映するには、くじ箱をリセットしてください");
+          return;
+        }
+
+        const removeDrawn = $("#lotteryRemoveDrawn").checked;
+        const candidates = removeDrawn ? state.lottery.pool : state.lottery.sourceItems;
+
+        if (!candidates.length) {
+          $("#lotteryResult").textContent = "くじがありません";
+          toast("くじがありません");
+          return;
+        }
+
+        state.lottery.drawing = true;
+        $("#lotteryDrawBtn").disabled = true;
+        const card = $("#lotteryDrawCard");
+        card.classList.add("spinning");
+
+        const resultIndex = randomIndex(candidates.length);
+        const finalResult = candidates[resultIndex];
+        let ticks = 0;
+        const interval = setInterval(() => {
+          const preview = candidates[randomIndex(candidates.length)];
+          $("#lotteryResult").textContent = preview;
+          ticks += 1;
+          if (ticks >= 18) {
+            clearInterval(interval);
+            $("#lotteryResult").textContent = finalResult;
+            card.classList.remove("spinning");
+            state.lottery.lastResult = finalResult;
+            state.lottery.history.push(finalResult);
+            if (removeDrawn) state.lottery.pool.splice(resultIndex, 1);
+            renderLotteryHistory();
+            updateLotteryMeta();
+            state.lottery.drawing = false;
+            $("#lotteryDrawBtn").disabled = false;
+            addLog("くじ抽選", finalResult);
+          }
+        }, 75);
+      });
+
+      $("#copyLotteryResultBtn").addEventListener("click", () => secureCopy(state.lottery.lastResult));
+
+      // ---------- Shuffle ----------
+      const updateShuffleCount = () => {
+        $("#shuffleInputCount").textContent = `${getLines($("#shuffleInput").value).length}件`;
+      };
+
+      const renderShuffle = () => {
+        const list = $("#shuffleResult");
+        if (!state.shuffle.result.length) {
+          list.innerHTML = '<li class="empty" style="display:block;">まだシャッフルしていません</li>';
+          return;
+        }
+        list.innerHTML = "";
+        state.shuffle.result.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          list.appendChild(li);
+        });
+      };
+
+      $("#shuffleInput").addEventListener("input", updateShuffleCount);
+
+      $("#shuffleRunBtn").addEventListener("click", () => {
+        const items = getLines($("#shuffleInput").value);
+        if (!items.length) {
+          toast("シャッフルする項目を入力してください");
+          return;
+        }
+        state.shuffle.result = fisherYates(items);
+        renderShuffle();
+        addLog("順番シャッフル", `${items.length}件`);
+      });
+
+      $("#copyShuffleBtn").addEventListener("click", () => {
+        const text = state.shuffle.result.map((item, index) => `${index + 1}. ${item}`).join("\n");
+        secureCopy(text);
+      });
+
+      $("#shuffleClearBtn").addEventListener("click", () => {
+        $("#shuffleInput").value = "";
+        state.shuffle.result = [];
+        updateShuffleCount();
+        renderShuffle();
+        toast("シャッフル入力と結果を消去しました");
+      });
+
+      // ---------- Discord extraction ----------
+      const cleanName = (name) =>
+        name
+          .replace(/\s+/g, " ")
+          .replace(/\s*(?:BOT|アプリ)\s*$/i, "")
+          .trim();
+
+      const isHeaderLine = (line) => {
+        const match = line.match(/^(.+?)\s*[—–-]\s*(\d{1,2}:\d{2})(?:\s*.*)?$/);
+        if (!match) return null;
+        const name = cleanName(match[1]);
+        if (!name || name.length > 100) return null;
+        return { name, time: match[2] };
+      };
+
+      const cleanDiscordBodyLines = (lines) => {
+        const cleaned = [];
+        for (const original of lines) {
+          let line = original.trim();
+          if (!line) continue;
+          if (UI_LINES.has(line)) continue;
+          if (/^クリックしてリアクション(?:\s*\d+)?$/.test(line)) continue;
+          if (/^<a?:[A-Za-z0-9_~]+:\d+>\s*\d*$/.test(line)) continue;
+          line = line.replace(/<a?:[A-Za-z0-9_~]+:\d+>/g, " ");
+          line = line.replace(/:[A-Za-z0-9_+\-~]+:/g, " ");
+          line = line.replace(/^[\s·•]+|[\s·•]+$/g, "").trim();
+          if (!line) continue;
+          cleaned.push(line);
+        }
+        return cleaned;
+      };
+
+      const parseDiscordMessages = (text) => {
+        const lines = text.split(/\r?\n/);
+        const records = [];
+        let current = null;
+
+        for (const rawLine of lines) {
+          const header = isHeaderLine(rawLine.trim());
+          if (header) {
+            if (current) {
+              current.cleanLines = cleanDiscordBodyLines(current.rawLines);
+              current.body = current.cleanLines.join("\n");
+              records.push(current);
+            }
+            current = {
+              name: header.name,
+              time: header.time,
+              rawLines: [],
+              cleanLines: [],
+              body: ""
+            };
+          } else if (current) {
+            current.rawLines.push(rawLine);
+          }
+        }
+
+        if (current) {
+          current.cleanLines = cleanDiscordBodyLines(current.rawLines);
+          current.body = current.cleanLines.join("\n");
+          records.push(current);
+        }
+
+        return records;
+      };
+
+      const normalizeText = (text) => {
+        let value = String(text ?? "");
+        try { value = value.normalize("NFKC"); } catch {}
+        return value
+          .toLowerCase()
+          .replace(/[\s\u3000]/g, "")
+          .replace(/[、。・，．,.!！?？:：;；'"“”‘’（）()［\][\]【】「」『』<>＜＞…〜~ー―—–_\-\/\\]/g, "");
+      };
+
+      const getKeywords = (selector) =>
+        getLines($(selector).value)
+          .map((word) => ({ original: word, normalized: normalizeText(word) }))
+          .filter((word) => word.normalized);
+
+      const lineMatchesKeyword = (normalizedLine, keyword, mode) => {
+        if (!normalizedLine || !keyword) return false;
+        if (mode === "exact") return normalizedLine === keyword;
+        if (mode === "partial") return normalizedLine.includes(keyword);
+        // おすすめ：1文字の短語は完全一致、2文字以上は完全一致または部分一致
+        return keyword.length <= 1 ? normalizedLine === keyword : normalizedLine.includes(keyword);
+      };
+
+      const judgeRecord = (record, includeWords, excludeWords, mode) => {
+        const lines = record.cleanLines.length ? record.cleanLines : [record.body];
+        const normalizedLines = lines.map(normalizeText).filter(Boolean);
+
+        const findMatch = (words) => {
+          for (const word of words) {
+            const hit = normalizedLines.some((line) => lineMatchesKeyword(line, word.normalized, mode));
+            if (hit) return word.original;
+          }
+          return "";
+        };
+
+        const excludeHit = findMatch(excludeWords);
+        if (excludeHit) return { status: "exclude", matchedWord: excludeHit };
+
+        const includeHit = findMatch(includeWords);
+        if (includeHit) return { status: "join", matchedWord: includeHit };
+
+        return { status: "unknown", matchedWord: "" };
+      };
+
+      const statusLabel = (status) => ({
+        join: "参加",
+        exclude: "除外",
+        unknown: "不明"
+      }[status] || "不明");
+
+      const runExtraction = (silent = false) => {
+        const text = $("#discordInput").value;
+        if (!text.trim()) {
+          if (!silent) toast("Discordコピー文を貼り付けてください");
+          state.extract.records = [];
+          state.extract.participants = [];
+          state.extract.hasRun = false;
+          renderExtraction();
+          return false;
+        }
+
+        const records = parseDiscordMessages(text);
+        if (!records.length) {
+          if (!silent) toast("「名前 — 時刻」形式の発言を認識できませんでした");
+          state.extract.records = [];
+          state.extract.participants = [];
+          state.extract.hasRun = true;
+          renderExtraction();
+          return false;
+        }
+
+        const includeWords = getKeywords("#includeKeywords");
+        const excludeWords = getKeywords("#excludeKeywords");
+        const mode = $('input[name="matchMode"]:checked').value;
+
+        records.forEach((record) => {
+          const judgement = judgeRecord(record, includeWords, excludeWords, mode);
+          record.status = judgement.status;
+          record.matchedWord = judgement.matchedWord;
+        });
+
+        let participants = records.filter((record) => record.status === "join").map((record) => record.name);
+        if ($("#dedupeParticipants").checked) {
+          const seen = new Set();
+          participants = participants.filter((name) => {
+            const key = normalizeText(name);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        }
+
+        state.extract.records = records;
+        state.extract.participants = participants;
+        state.extract.hasRun = true;
+        renderExtraction();
+        addLog("参加希望抽出", `${participants.length}名 / ${records.length}件`);
+        if (!silent) toast(`${participants.length}名を参加希望として抽出しました`);
+        return true;
+      };
+
+      const renderExtraction = () => {
+        const records = state.extract.records;
+        const participants = state.extract.participants;
+        const join = records.filter((record) => record.status === "join").length;
+        const exclude = records.filter((record) => record.status === "exclude").length;
+        const unknown = records.filter((record) => record.status === "unknown").length;
+
+        $("#joinCount").textContent = String(join);
+        $("#excludeCount").textContent = String(exclude);
+        $("#unknownCount").textContent = String(unknown);
+        $("#messageCount").textContent = String(records.length);
+
+        const participantWrap = $("#participantResult");
+        if (!state.extract.hasRun) {
+          participantWrap.innerHTML = '<div class="empty">まだ抽出していません</div>';
+        } else if (!participants.length) {
+          participantWrap.innerHTML = '<div class="empty">参加希望者は抽出されませんでした</div>';
+        } else {
+          const list = document.createElement("ul");
+          list.className = "participant-list";
+          participants.forEach((name) => {
+            const li = document.createElement("li");
+            li.className = "participant-chip";
+            li.textContent = name;
+            list.appendChild(li);
+          });
+          participantWrap.innerHTML = "";
+          participantWrap.appendChild(list);
+        }
+
+        const breakdown = $("#breakdownResult");
+        if (!records.length) {
+          breakdown.innerHTML = '<div class="empty">発言ごとの判定がここに表示されます</div>';
+          return;
+        }
+
+        breakdown.innerHTML = "";
+        records.forEach((record) => {
+          const item = document.createElement("article");
+          item.className = `breakdown-item ${record.status}`;
+
+          const head = document.createElement("div");
+          head.className = "breakdown-head";
+
+          const name = document.createElement("div");
+          name.className = "breakdown-name";
+          name.textContent = record.name;
+
+          const badge = document.createElement("span");
+          badge.className = `badge ${record.status}`;
+          badge.textContent = record.matchedWord
+            ? `${statusLabel(record.status)}：${record.matchedWord}`
+            : statusLabel(record.status);
+
+          const body = document.createElement("p");
+          body.className = "breakdown-body";
+          body.textContent = record.body || "（判定対象となる本文なし）";
+
+          head.append(name, badge);
+          item.append(head, body);
+          breakdown.appendChild(item);
+        });
+      };
+
+      const formatParticipants = () => {
+        const names = state.extract.participants;
+        const format = $("#copyFormat").value;
+        if (!names.length) return "";
+
+        if (format === "names") return names.join("\n");
+        if (format === "numbered") return names.map((name, index) => `${index + 1}. ${name}`).join("\n");
+        if (format === "comma") return names.join("、");
+
+        const heading = $("#copyHeading").value.trim();
+        const bullets = $("#copyBullets").checked;
+        const total = $("#copyTotal").checked;
+        const rows = [];
+        if (heading) rows.push(`【${heading}】`);
+        rows.push(...names.map((name, index) => bullets ? `- ${name}` : `${index + 1}. ${name}`));
+        if (total) rows.push(`\n合計：${names.length}名`);
+        return rows.join("\n");
+      };
+
+      $("#extractRunBtn").addEventListener("click", () => runExtraction(false));
+
+      $("#copyParticipantsBtn").addEventListener("click", () => {
+        if (!state.extract.hasRun) runExtraction(true);
+        secureCopy(formatParticipants());
+      });
+
+      $("#transferShuffleBtn").addEventListener("click", () => {
+        if (!state.extract.hasRun) {
+          const success = runExtraction(true);
+          if (!success) return;
+        }
+        if (!state.extract.participants.length) {
+          toast("シャッフルへ送る参加者がいません");
+          return;
+        }
+        $("#shuffleInput").value = state.extract.participants.join("\n");
+        state.shuffle.result = [];
+        updateShuffleCount();
+        renderShuffle();
+        selectTab("shufflePanel");
+        addLog("抽出結果をシャッフルへ転送", `${state.extract.participants.length}名`);
+        toast("参加希望者をシャッフルへ送りました");
+      });
+
+      $("#extractClearBtn").addEventListener("click", () => {
+        $("#discordInput").value = "";
+        state.extract.records = [];
+        state.extract.participants = [];
+        state.extract.hasRun = false;
+        renderExtraction();
+        toast("コピー文・抽出結果・判定内訳を消去しました");
+      });
+
+      // ---------- Save / Load ----------
+      const createSaveData = () => ({
+        app: "たすいちツール",
+        version: 1,
+        savedAt: new Date().toISOString(),
+        activeTab: state.activeTab,
+        audioSettings: {
+          volume: Number($("#audioVolume").value),
+          fadeMode: $("#audioFadeMode").checked,
+          fileName: $("#audioFileName").textContent
+        },
+        lottery: {
+          input: $("#lotteryInput").value,
+          removeDrawn: $("#lotteryRemoveDrawn").checked,
+          pool: [...state.lottery.pool],
+          sourceItems: [...state.lottery.sourceItems],
+          history: [...state.lottery.history],
+          lastResult: state.lottery.lastResult,
+          initialized: state.lottery.initialized
+        },
+        shuffle: {
+          input: $("#shuffleInput").value,
+          result: [...state.shuffle.result]
+        },
+        extract: {
+          discordInput: $("#discordInput").value,
+          includeKeywords: $("#includeKeywords").value,
+          excludeKeywords: $("#excludeKeywords").value,
+          matchMode: $('input[name="matchMode"]:checked').value,
+          dedupeParticipants: $("#dedupeParticipants").checked,
+          copyFormat: $("#copyFormat").value,
+          copyHeading: $("#copyHeading").value,
+          copyBullets: $("#copyBullets").checked,
+          copyTotal: $("#copyTotal").checked,
+          participants: [...state.extract.participants],
+          records: state.extract.records.map((record) => ({
+            name: record.name,
+            time: record.time,
+            cleanLines: [...(record.cleanLines || [])],
+            body: record.body,
+            status: record.status,
+            matchedWord: record.matchedWord
+          })),
+          hasRun: state.extract.hasRun
+        },
+        log: [...state.log]
+      });
+
+      $("#saveDataBtn").addEventListener("click", () => {
+        const data = createSaveData();
+        downloadText(JSON.stringify(data, null, 2), formatDateFilename());
+        addLog("データ保存");
+        toast("データファイルを保存しました");
+      });
+
+      const setRadioValue = (name, value, fallback) => {
+        const target = document.querySelector(`input[name="${name}"][value="${CSS.escape(value || "")}"]`)
+          || document.querySelector(`input[name="${name}"][value="${fallback}"]`);
+        if (target) target.checked = true;
+      };
+
+      const loadSaveData = (data) => {
+        if (!data || data.app !== "たすいちツール") {
+          throw new Error("対応していないファイルです");
+        }
+
+        $("#audioVolume").value = String(data.audioSettings?.volume ?? 0.65);
+        $("#audioFadeMode").checked = Boolean(data.audioSettings?.fadeMode);
+        state.audio.targetVolume = Number($("#audioVolume").value);
+        audio.volume = state.audio.targetVolume;
+        $("#audioFileName").textContent = data.audioSettings?.fileName
+          ? `${data.audioSettings.fileName}（音源は再選択してください）`
+          : "音楽ファイルは未選択です";
+
+        $("#lotteryInput").value = data.lottery?.input ?? "";
+        $("#lotteryRemoveDrawn").checked = data.lottery?.removeDrawn !== false;
+        state.lottery.pool = Array.isArray(data.lottery?.pool) ? [...data.lottery.pool] : [];
+        state.lottery.sourceItems = Array.isArray(data.lottery?.sourceItems) ? [...data.lottery.sourceItems] : lotteryItems();
+        state.lottery.history = Array.isArray(data.lottery?.history) ? [...data.lottery.history] : [];
+        state.lottery.lastResult = data.lottery?.lastResult ?? "";
+        state.lottery.initialized = Boolean(data.lottery?.initialized);
+        $("#lotteryResult").textContent = state.lottery.lastResult || (state.lottery.initialized ? "抽選できます" : "まだ抽選していません");
+
+        $("#shuffleInput").value = data.shuffle?.input ?? "";
+        state.shuffle.result = Array.isArray(data.shuffle?.result) ? [...data.shuffle.result] : [];
+
+        $("#discordInput").value = data.extract?.discordInput ?? "";
+        $("#includeKeywords").value = data.extract?.includeKeywords ?? $("#includeKeywords").value;
+        $("#excludeKeywords").value = data.extract?.excludeKeywords ?? $("#excludeKeywords").value;
+        setRadioValue("matchMode", data.extract?.matchMode, "recommended");
+        $("#dedupeParticipants").checked = data.extract?.dedupeParticipants !== false;
+        $("#copyFormat").value = data.extract?.copyFormat ?? "names";
+        $("#copyHeading").value = data.extract?.copyHeading ?? "参加希望者";
+        $("#copyBullets").checked = data.extract?.copyBullets !== false;
+        $("#copyTotal").checked = data.extract?.copyTotal !== false;
+        state.extract.participants = Array.isArray(data.extract?.participants) ? [...data.extract.participants] : [];
+        state.extract.records = Array.isArray(data.extract?.records) ? data.extract.records : [];
+        state.extract.hasRun = Boolean(data.extract?.hasRun);
+        state.log = Array.isArray(data.log) ? data.log.slice(-300) : [];
+
+        renderLotteryHistory();
+        updateLotteryMeta();
+        updateShuffleCount();
+        renderShuffle();
+        renderExtraction();
+        selectTab(data.activeTab || "lotteryPanel");
+      };
+
+      $("#loadDataInput").addEventListener("change", async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          loadSaveData(data);
+          addLog("データ読込", file.name);
+          toast("保存データを読み込みました");
+        } catch (error) {
+          console.error(error);
+          toast("保存データを読み込めませんでした");
+        } finally {
+          event.target.value = "";
+        }
+      });
+
+      // ---------- Initial render ----------
+      updateLotteryMeta();
+      updateShuffleCount();
+      renderLotteryHistory();
+      renderShuffle();
+      renderExtraction();
+    })();
+  </script>
+</body>
+</html>
